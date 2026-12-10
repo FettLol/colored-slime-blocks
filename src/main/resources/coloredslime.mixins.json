@@ -6,7 +6,6 @@
   "mixins": [
     "BreezeJumpTaskMixin",
     "HoneyBlockMixin",
-    "LandPathNodeMakerMixin",
     "LongJumpTaskMixin",
     "PistonBlockEntityMixin",
     "PistonHandlerMixin"

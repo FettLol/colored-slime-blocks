@@ -16,12 +16,18 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 public class ColoredSlimeDataGenerator implements DataGeneratorEntrypoint {
 	@Override
@@ -39,19 +45,39 @@ public class ColoredSlimeDataGenerator implements DataGeneratorEntrypoint {
 			super(output, completableFuture);
 		}
 
+		private void addColoredBlocksToBlockTags(Function<DyeColor, Identifier> dyeToBlockId, List<TagKey<Block>> blockTags) {
+			var builders = blockTags.stream().map(this::getOrCreateRawBuilder).toList();
+
+			for (var color : DyeColor.values()) {
+				var blockId = dyeToBlockId.apply(color);
+
+				for (var builder : builders) {
+					builder.addElement(blockId);
+				}
+			}
+		}
+
 		@Override
 		protected void addTags(HolderLookup.Provider arg) {
 			var slimeBuilder = getOrCreateRawBuilder(ColoredSlime.SLIMES_BLOCK_TAG);
 			slimeBuilder.addElement(BuiltInRegistries.BLOCK.getKey(Blocks.SLIME_BLOCK));
-			for (DyeColor color : DyeColor.values()) {
-				slimeBuilder.addElement(Helpers.getColoredSlimeId(color));
-			}
+
+			addColoredBlocksToBlockTags(Helpers::getColoredSlimeId, List.of(
+				ColoredSlime.SLIMES_BLOCK_TAG,
+				BlockTags.BLOCKS_MOTION_NO_LEAVES
+			));
 
 			var honeyBuilder = getOrCreateRawBuilder(ColoredSlime.HONEYS_BLOCK_TAG);
 			honeyBuilder.addElement(BuiltInRegistries.BLOCK.getKey(Blocks.HONEY_BLOCK));
-			for (DyeColor color : DyeColor.values()) {
-				honeyBuilder.addElement(Helpers.getColoredHoneyId(color));
-			}
+
+			addColoredBlocksToBlockTags(Helpers::getColoredHoneyId, List.of(
+				ColoredSlime.HONEYS_BLOCK_TAG,
+				BlockTags.PATHFINDING_STICKY,
+				BlockTags.SUPPRESSES_BOUNCE,
+				BlockTags.WALL_SIDE_SHAPE_OVERRIDE,
+				BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER,
+				BlockTags.BLOCKS_MOTION_NO_LEAVES
+			));
 		}
 	}
 
