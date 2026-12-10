@@ -34,4 +34,4 @@ run/
 **/generated/.cache/
 
 # minepkg
-minecraft/
+/minecraft/
