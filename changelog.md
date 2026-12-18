@@ -1,3 +1,7 @@
+# 1.14.1
+
+- fix version range (allow 26.4.1 and up)
+
 # 1.14.0
 
 - port to 26.4
